@@ -318,9 +318,9 @@ AI 功能入口（已实现）：
 | AppId | `1512381244` |
 | 地域 | `ap-shanghai` |
 | 套餐 | 个人版（`RuntimeMode=postgresql`，`nosql:false`） |
-| 静态站点 | `https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com/` |
+| 静态站点 | **`https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com/yuread/`**（部署在 `yuread/` 子目录；裸域名根目录属另一个项目） |
 | 网关域名 | `https://lexi-d9gb3ruct4fdb9d0e-1512381244.ap-shanghai.app.tcloudbase.com` |
-| ⚠️ 到期 | **2026-11-21 23:59:59**，`IsAutoRenew=false` |
+| 到期 | `2027-05-21`（2026-11-20 已续费，实测 `Status: NORMAL`） |
 | 资源点 | 总额 40,000，上次实测剩约 38,660 |
 
 > ⚠️ **envId 必须管道取权威值，永不手打**。历史上曾因手打 `b3truct`（正确是 `b3ruc`）误判"环境已销毁"。
@@ -519,10 +519,16 @@ tcb env list -r ap-shanghai --json | node -e '...'
 # 部署单个云函数（覆盖必须 --force）
 tcb fn deploy ai-assistant --force -e "$ENV" -r ap-shanghai
 
-# 前端构建 + 上传静态托管
+# 前端构建 + 上传静态托管（必须进 yuread/ 子目录，不要用 dist 直接盖根目录）
 cd web && npm run build
-tcb hosting deploy dist -e "$ENV" -r ap-shanghai
+tcb --cwd ".." hosting deploy web/dist yuread -e "$ENV" -r ap-shanghai
 ```
+
+> ⚠️ **静态托管只能部署到 `yuread/` 子目录**：根目录 `index.html` 属于同环境另一个项目
+> （圣诞树），部署到根会顶掉它，月读也会被"裸域名打开是圣诞树"反噬（2026-12-04 事故）。
+> 托管路径不带前导 `/`（`/yuread` 会被 CLI 当本机绝对路径，文件跑到 `PortableGit/yuread/`）；
+> `index.html` 内资源写绝对路径 `/yuread/assets/...`（`/yuread` 无尾斜杠不跳转，相对路径会白屏）。
+> 完整说明见 `HANDOFF.md` §6「部署」。
 
 > 已知现象：`tcb hosting deploy` 末尾 CLI 会调 `reg.exe`，可能被安全策略拦，但**上传本身已成功**。用线上 HTTP 200 + 主包哈希核对，别误判失败。CDN 可能缓存旧哈希，加 `-H "Cache-Control: no-cache"` 复核。
 
@@ -551,12 +557,12 @@ tcb hosting deploy dist -e "$ENV" -r ap-shanghai
 
 # 六、当前版本的问题
 
-## 6.1 🔴 紧急：环境即将到期
+## 6.1 🟢 环境有效期（已解决）
 
-- 环境 **2026-11-21 23:59:59 到期**，`IsAutoRenew=false`，**就在明天**。
-- 不续费：云函数、网关、静态托管、登录全部停服；**数据不丢**，续费后同 envId 立即恢复。
-- 续费 ¥39.9/月，需用户确认后才能操作。
-- **Trae 接手第一件事必须确认这个**，否则改了也访问不了。
+- 环境 **2026-11-20 已续费，到期 2027-05-21**，实测 `Status: NORMAL`。
+- 曾一度以为"明天到期"，是续费前的旧信息，已作废。
+- 后续如停服：云函数、网关、静态托管、登录全部中断；**数据不丢**，续费后同 envId 立即恢复（¥39.9/月，需用户确认）。
+- 备用方案：免费体验版 `licy-21`（2027-04-21 到期），但 envId / 域名 / PG 全变，需重跑迁移+部署+路由+绑 Key。
 
 ## 6.2 已知 Bug / 配置隐患
 
@@ -722,7 +728,7 @@ tcb hosting deploy dist -e "$ENV" -r ap-shanghai
 
 | # | 待确认 | 为什么重要 |
 |---|---|---|
-| 1 | **是否续费环境**（11-21 到期） | 不续费明天就停服 |
+| 1 | **环境是否仍在有效期**（已续费至 2027-05-21） | 到期会整体停服（数据不丢） |
 | 2 | **白天版兔子是否满意** | 是 AI 生成的，用户还没正式评价 |
 | 3 | **是否要做成对外公开运营的产品** | 涉及备案、合规、成本模型 |
 | 4 | 季度/年度报告的具体呈现形式 | 数据层有，前端未定 |

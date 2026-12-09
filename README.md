@@ -6,6 +6,11 @@
 目录、观点、金句与心得；也支持导入自己的 TXT 电子书在站内阅读，或让 AI
 按书名整理一份内容提要。
 
+**线上体验**：<https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com/yuread/>
+
+> ⚠️ 末尾的 `/yuread/` **不能省**。同一环境的静态托管根目录被另一个项目（圣诞树）占用，
+> 直接点裸域名打开的是那个项目，不是月读。
+
 **使用者请看 [`USAGE.md`](./USAGE.md)** —— 从注册、导入书籍到月兔聊天的完整说明。
 
 > **接手本项目请按此顺序读**：
@@ -85,9 +90,10 @@ AI 多模型与月兔原文问答（P0–P6 闭环）。
 ## 环境
 
 - EnvId：`lexi-d9gb3ruct4fdb9d0e`（个人版，ap-shanghai，AppId 1512381244）
+- **月读站点地址**：`https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com/yuread/`
+  —— 部署在静态托管的 **`yuread/` 子目录**；根目录 `index.html` 属于别的项目，**不要往根目录部署**
 - 静态域名：`https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com`
 - 网关域名：`https://lexi-d9gb3ruct4fdb9d0e-1512381244.ap-shanghai.app.tcloudbase.com`
   （公开入口：`POST /api/auth-register`、`POST /api/share`）
-- ⚠️ 该环境 **2026-11-21 23:59:59 到期**，`IsAutoRenew: false` ——
-  不续费会停服（数据不丢，¥39.9/月，需先确认）
+- 到期：`2027-05-21`（2026-11-20 已续费；`IsAutoRenew` 以控制台为准）
 - ⚠️ envId 永不手打，用 `tcb env list` 管道取权威值（见 `HANDOFF.md` §2）

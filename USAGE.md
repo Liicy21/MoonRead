@@ -9,7 +9,8 @@
 
 ## 一、怎么打开
 
-- 线上地址：<https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com/>
+- 线上地址：<https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com/yuread/>
+  （地址末尾的 `/yuread/` 是路径的一部分，**不能删**；删了打开的是同环境里的另一个项目）
 - 手机：微信里直接点开即可；也可以「在浏览器中打开」后添加到主屏，用起来更像 App
 - 电脑：浏览器直接访问，左侧会出现固定导航栏
 
@@ -163,8 +164,10 @@ npm run build                # 产物在 web/dist
 ```bash
 cd web
 npm run build
-tcb hosting deploy dist -e <envId> -r ap-shanghai
+# 必须上传到 yuread/ 子目录，且托管路径不带前导 "/"
+tcb --cwd ".." hosting deploy web/dist yuread -e <envId> -r ap-shanghai
 ```
+> 部署到根目录会顶掉同环境里的另一个项目，见 `HANDOFF.md` §6「部署」。
 
 ### 部署云函数
 ```bash

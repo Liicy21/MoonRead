@@ -10,17 +10,18 @@
 月读 YueRead 是一个已上线的个人阅读记录平台（Vue3 + CloudBase PostgreSQL）。
 核心功能（登录、微信读书同步、分享、AI 助手多模型、三主题、玉兔吉祥物）**均已实现并实测通过**。
 AI 多模型系统 P0–P6 全部闭环，只剩 **P7 增强** 与若干功能缺口待补。
-线上地址：`https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com/`
+线上地址：<https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com/yuread/>
+（**必须带 `/yuread/`**；裸域名根目录已被另一个项目占用，打开的是圣诞树不是月读）
 
 ---
 
 ## 1. ⚠️ 第一优先级：环境到期
 
-- 环境 `lexi-d9gb3ruct4fdb9d0e`（个人版，ap-shanghai，AppId 1512381244）**2026-11-21 23:59:59 到期**，`IsAutoRenew=false`。
+- 环境 `lexi-d9gb3ruct4fdb9d0e`（个人版，ap-shanghai，AppId 1512381244）**2026-11-20 已续费，到期 2027-05-21**（实测 `Status: NORMAL`）。
 - 不续费 → 云函数 / 网关 / 静态托管 / 登录全部停服；**数据不丢**，续费后同 envId 立即恢复。
 - 续费 ¥39.9/月，走 `manageEnv action=renew`，**必须先问用户确认再操作**。
 - 备用方案 `licy-21`（体验版，2027-04-21 到期，零费用）已备好，但 envId/域名/PG 全变，需重跑迁移+部署+路由+绑 Key。
-- **接手第一件事**：确认环境是否已续费。没续费的话先解决这个，否则改完也访问不了。
+- **接手第一件事**：花 10 秒确认环境 `Status` 仍是 `NORMAL`（已验证续费至 2027-05-21）。若真停服，先解决它，否则改完也访问不了。
 
 ---
 
@@ -150,9 +151,21 @@ AI 多模型系统 P0–P6 全部闭环，只剩 **P7 增强** 与若干功能�
 
 **部署**：
 ```bash
+# 1) 云函数
 tcb fn deploy <fn> --force -e "$ENV" -r ap-shanghai
-cd web && npm run build && tcb hosting deploy dist -e "$ENV" -r ap-shanghai
+
+# 2) 前端 → 静态托管 yuread/ 子目录（注意三个细节，见下方警告）
+tcb --cwd "<项目根>" hosting deploy web/dist yuread -e "$ENV" -r ap-shanghai
 ```
+
+> ⚠️ **静态托管必须进 `yuread/` 子目录，绝不能部署到根目录**。该环境根目录的
+> `index.html` 属于另一个项目（圣诞树 `Grand Luxury Tree`），往根目录部署会把它顶掉，
+> 月读自己还会被"裸域名打开是圣诞树"这个问题反噬。历史事故就是这么发生的。
+> - **托管路径不要带前导 `/`**：`/yuread` 会被 CLI 当成本机绝对路径，文件会传进
+>   `PortableGit/yuread/`（本次踩过，49 个文件）；用 `--cwd "<项目根>"` + `hosting deploy <本地目录> yuread`。
+> - **`index.html` 里的资源必须写绝对路径**（`/yuread/assets/...`）：`/yuread`（无尾斜杠）
+>   不会自动跳转到 `/yuread/`，相对路径 `./assets/` 会解析到根目录 → 白屏。
+> - **部署不会删旧文件**：旧哈希资源会留在 `yuread/assets/`，属正常现象，不影响访问。
 > `tcb hosting deploy` 末尾 CLI 调 `reg.exe` 可能被安全策略拦，**上传本身已成功**——用线上 HTTP 200 + 主包哈希核对，别误判为失败。
 > CDN 可能缓存旧哈希，加 `-H "Cache-Control: no-cache"` 复核；判断更新以本地 dist 哈希为准。
 
