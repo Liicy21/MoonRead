@@ -6,10 +6,10 @@
 目录、观点、金句与心得；也支持导入自己的 TXT 电子书在站内阅读，或让 AI
 按书名整理一份内容提要。
 
-**线上体验**：<https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com/yuread/>
+**线上体验**：<https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com/>
 
-> ⚠️ 末尾的 `/yuread/` **不能省**。同一环境的静态托管根目录被另一个项目（圣诞树）占用，
-> 直接点裸域名打开的是那个项目，不是月读。
+> 该环境的静态托管与另一个项目（圣诞树 `Grand Luxury Tree`）共用：
+> 月读在**根路径**，圣诞树在 `/tree/`。旧地址 `/yuread/` 仍可访问，属过渡期保留。
 
 **使用者请看 [`USAGE.md`](./USAGE.md)** —— 从注册、导入书籍到月兔聊天的完整说明。
 
@@ -90,8 +90,8 @@ AI 多模型与月兔原文问答（P0–P6 闭环）。
 ## 环境
 
 - EnvId：`lexi-d9gb3ruct4fdb9d0e`（个人版，ap-shanghai，AppId 1512381244）
-- **月读站点地址**：`https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com/yuread/`
-  —— 部署在静态托管的 **`yuread/` 子目录**；根目录 `index.html` 属于别的项目，**不要往根目录部署**
+- **月读站点地址**：`https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com/`（**根路径**）
+- 同环境其它路径：`/tree/` = 圣诞树（另一个项目，别动）；`/yuread/` = 月读过渡期旧地址（内容同源，可留可删）
 - 静态域名：`https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com`
 - 网关域名：`https://lexi-d9gb3ruct4fdb9d0e-1512381244.ap-shanghai.app.tcloudbase.com`
   （公开入口：`POST /api/auth-register`、`POST /api/share`）

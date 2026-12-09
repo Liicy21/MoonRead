@@ -18,6 +18,7 @@ web/.env.*.local
 
 # 临时抓取/调试产物
 .tmp/
+.deploy/
 processed_image_*.png
 
 # 日志与临时文件

@@ -10,8 +10,8 @@
 月读 YueRead 是一个已上线的个人阅读记录平台（Vue3 + CloudBase PostgreSQL）。
 核心功能（登录、微信读书同步、分享、AI 助手多模型、三主题、玉兔吉祥物）**均已实现并实测通过**。
 AI 多模型系统 P0–P6 全部闭环，只剩 **P7 增强** 与若干功能缺口待补。
-线上地址：<https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com/yuread/>
-（**必须带 `/yuread/`**；裸域名根目录已被另一个项目占用，打开的是圣诞树不是月读）
+线上地址：<https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com/>
+（**根路径** = 月读；同环境 `/tree/` 是圣诞树另一个项目，`/yuread/` 是月读过渡期旧地址）
 
 ---
 
@@ -154,18 +154,19 @@ AI 多模型系统 P0–P6 全部闭环，只剩 **P7 增强** 与若干功能�
 # 1) 云函数
 tcb fn deploy <fn> --force -e "$ENV" -r ap-shanghai
 
-# 2) 前端 → 静态托管 yuread/ 子目录（注意三个细节，见下方警告）
-tcb --cwd "<项目根>" hosting deploy web/dist yuread -e "$ENV" -r ap-shanghai
+# 2) 前端 → 静态托管根目录（月读占根路径）
+tcb --cwd "<项目根>" hosting deploy web/dist -e "$ENV" -r ap-shanghai
 ```
 
-> ⚠️ **静态托管必须进 `yuread/` 子目录，绝不能部署到根目录**。该环境根目录的
-> `index.html` 属于另一个项目（圣诞树 `Grand Luxury Tree`），往根目录部署会把它顶掉，
-> 月读自己还会被"裸域名打开是圣诞树"这个问题反噬。历史事故就是这么发生的。
-> - **托管路径不要带前导 `/`**：`/yuread` 会被 CLI 当成本机绝对路径，文件会传进
->   `PortableGit/yuread/`（本次踩过，49 个文件）；用 `--cwd "<项目根>"` + `hosting deploy <本地目录> yuread`。
-> - **`index.html` 里的资源必须写绝对路径**（`/yuread/assets/...`）：`/yuread`（无尾斜杠）
->   不会自动跳转到 `/yuread/`，相对路径 `./assets/` 会解析到根目录 → 白屏。
-> - **部署不会删旧文件**：旧哈希资源会留在 `yuread/assets/`，属正常现象，不影响访问。
+> ⚠️ **静态托管与另一个项目共用，别用 `--prune`**。同环境里 `/tree/` 是圣诞树
+> （`Grand Luxury Tree`，单文件自包含）——`--prune` 会删掉"不属于本次发布"的远端文件，
+> 包括 `/tree/`，**永远不要对根目录加这个参数**。
+> - 托管路径别加前导 `/`：旧版 CLI 会把它当本机绝对路径，文件跑到 `PortableGit/yuread/`（踩过）。
+> - `index.html` 里资源用绝对路径 `/assets/...`：子目录部署过的话，`/yuread`（无尾斜杠）不会跳转到
+>   `/yuread/`，相对路径 `./assets/` 会解析到根目录 → 白屏。
+> - 部署不删旧文件：旧哈希资源会留在 `assets/`，属正常现象，不影响访问。
+> - 历史：2026-11-30 根目录 `index.html` 曾被圣诞树覆盖过（月读"消失"事故）；2026-12-09 已把圣诞树
+>   挪到 `/tree/`、月读回到根路径，两者互不干扰。
 > `tcb hosting deploy` 末尾 CLI 调 `reg.exe` 可能被安全策略拦，**上传本身已成功**——用线上 HTTP 200 + 主包哈希核对，别误判为失败。
 > CDN 可能缓存旧哈希，加 `-H "Cache-Control: no-cache"` 复核；判断更新以本地 dist 哈希为准。
 

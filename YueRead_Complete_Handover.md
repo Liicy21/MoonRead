@@ -318,7 +318,7 @@ AI 功能入口（已实现）：
 | AppId | `1512381244` |
 | 地域 | `ap-shanghai` |
 | 套餐 | 个人版（`RuntimeMode=postgresql`，`nosql:false`） |
-| 静态站点 | **`https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com/yuread/`**（部署在 `yuread/` 子目录；裸域名根目录属另一个项目） |
+| 静态站点 | **`https://lexi-d9gb3ruct4fdb9d0e-1512381244.tcloudbaseapp.com/`**（根路径；同环境 `/tree/` 是圣诞树、`/yuread/` 是月读旧地址） |
 | 网关域名 | `https://lexi-d9gb3ruct4fdb9d0e-1512381244.ap-shanghai.app.tcloudbase.com` |
 | 到期 | `2027-05-21`（2026-11-20 已续费，实测 `Status: NORMAL`） |
 | 资源点 | 总额 40,000，上次实测剩约 38,660 |
@@ -519,16 +519,17 @@ tcb env list -r ap-shanghai --json | node -e '...'
 # 部署单个云函数（覆盖必须 --force）
 tcb fn deploy ai-assistant --force -e "$ENV" -r ap-shanghai
 
-# 前端构建 + 上传静态托管（必须进 yuread/ 子目录，不要用 dist 直接盖根目录）
+# 前端构建 + 上传静态托管（根路径 = 月读；别加 --prune）
 cd web && npm run build
-tcb --cwd ".." hosting deploy web/dist yuread -e "$ENV" -r ap-shanghai
+tcb --cwd ".." hosting deploy web/dist -e "$ENV" -r ap-shanghai
 ```
 
-> ⚠️ **静态托管只能部署到 `yuread/` 子目录**：根目录 `index.html` 属于同环境另一个项目
-> （圣诞树），部署到根会顶掉它，月读也会被"裸域名打开是圣诞树"反噬（2026-12-04 事故）。
-> 托管路径不带前导 `/`（`/yuread` 会被 CLI 当本机绝对路径，文件跑到 `PortableGit/yuread/`）；
-> `index.html` 内资源写绝对路径 `/yuread/assets/...`（`/yuread` 无尾斜杠不跳转，相对路径会白屏）。
-> 完整说明见 `HANDOFF.md` §6「部署」。
+> ⚠️ **静态托管是共享的**：同环境 `/tree/` 放着圣诞树（另一个项目）。
+> - **绝不对根目录用 `--prune`**：它会删掉"不属于本次发布"的远端文件，把 `/tree/` 一起带走。
+> - 托管路径不加前导 `/`；`index.html` 内资源用绝对路径 `/assets/...`（子目录部署时
+>   `/yuread` 无尾斜杠不跳转，相对路径会白屏）。
+> - 历史：2026-11-30 根 `index.html` 曾被圣诞树覆盖，导致"月读消失"；2026-12-09 起
+>   圣诞树挪到 `/tree/`、月读回根路径，互不干扰。完整说明见 `HANDOFF.md` §6「部署」。
 
 > 已知现象：`tcb hosting deploy` 末尾 CLI 会调 `reg.exe`，可能被安全策略拦，但**上传本身已成功**。用线上 HTTP 200 + 主包哈希核对，别误判失败。CDN 可能缓存旧哈希，加 `-H "Cache-Control: no-cache"` 复核。
 
